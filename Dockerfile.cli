@@ -1,0 +1,11 @@
+FROM php:8.2-cli-alpine
+
+RUN apk add --no-cache oniguruma-dev \
+    && docker-php-ext-install mysqli mbstring
+
+# Install Composer (no project dependencies)
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+CMD ["sh"]
