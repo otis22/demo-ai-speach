@@ -1,0 +1,38 @@
+# Run only on branch test. Тесты через composer в контейнере.
+# Окружение: docker-compose.test-local.yml (Selenium Standalone Chrome, без Selenoid).
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "test"
+      when: always
+    - when: never
+
+test:
+  image: docker:24
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+  services:
+    - docker:24-dind
+  before_script:
+    - docker build -f Dockerfile.test -t demo-ai-speach-test-runner .
+    - docker compose -f docker-compose.yml -f docker-compose.test-local.yml up -d
+    - |
+      for i in $(seq 1 90); do
+        docker run --rm --network demo-ai-speach_default curlimages/curl:latest curl -sf -o /dev/null http://nginx/ && \
+        docker run --rm --network demo-ai-speach_default curlimages/curl:latest curl -sf -o /dev/null http://selenium:4444/status && break
+        sleep 2
+      done
+  script:
+    - |
+      docker run --rm --network demo-ai-speach_default \
+        -v "$PWD":/app -w /app \
+        -e BASE_URL=http://nginx \
+        -e SELENOID_URL=http://selenium:4444/wd/hub \
+        demo-ai-speach-test-runner sh -c "
+          composer install --no-progress --no-interaction --ignore-platform-reqs &&
+          composer run smoke &&
+          composer run e2e
+        "
+  after_script:
+    - docker compose -f docker-compose.yml -f docker-compose.test-local.yml down -v
+  rules:
+    - if: $CI_COMMIT_BRANCH == "test"
