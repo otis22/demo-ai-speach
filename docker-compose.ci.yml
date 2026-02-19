@@ -1,0 +1,20 @@
+# Override for CI: add Selenoid, optional cli user fix
+# Use: docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d
+services:
+  cli:
+    user: "1000:1000"
+
+  selenoid:
+    image: aerokube/selenoid:latest-release
+    ports:
+      - "4444:4444"
+    volumes:
+      - ./docker/selenoid/browsers.json:/etc/selenoid/browsers.json:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["-conf", "/etc/selenoid/browsers.json", "-container-network", "demo-ai-speach_default", "-limit", "2"]
+    networks:
+      - default
+
+networks:
+  default:
+    name: demo-ai-speach_default

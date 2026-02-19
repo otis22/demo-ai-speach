@@ -1,0 +1,17 @@
+{
+    "name": "demo-ai-speach/blog",
+    "description": "Simple PHP blog",
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "guzzlehttp/guzzle": "^7.0",
+        "php-webdriver/webdriver": "^1.14"
+    },
+    "scripts": {
+        "smoke": "phpunit --testsuite Smoke",
+        "e2e": "phpunit --testsuite E2e",
+        "test": "phpunit"
+    },
+    "config": {
+        "allow-plugins": {}
+    }
+}
